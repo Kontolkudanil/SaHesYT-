@@ -1,0 +1,268 @@
+--[[ Iron Soul Mobile Script Template Compatible Concept: Delta Executor (Mobile) PURPOSE: Educational template showing how a modular Roblox Lua script is structured.
+
+IMPORTANT:
+- This is NOT a finished exploit.
+- Remote names and game structures differ for every update.
+- You must inspect the game yourself before connecting functions.
+
+]]
+
+
+---
+
+-- SERVICES
+
+local Players = game:GetService("Players") local TweenService = game:GetService("TweenService") local RunService = game:GetService("RunService") local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local LocalPlayer = Players.LocalPlayer local Character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait() local HumanoidRootPart = Character:WaitForChild("HumanoidRootPart")
+
+
+---
+
+-- SETTINGS
+
+local Settings = { AutoFarm = false, AutoDungeon = false, AutoLoot = false, TweenSpeed = 120, AttackDistance = 8, SelectedDungeon = "Default", SelectedMob = "Any" }
+
+
+---
+
+-- GUI TEMPLATE
+
+-- Example GUI Library: -- Rayfield / Fluent / Linoria
+
+
+---
+
+-- RAYFIELD GUI
+
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Window = Rayfield:CreateWindow({ Name = "VOID REAPER | Iron Soul", LoadingTitle = "VOID REAPER", LoadingSubtitle = "Dark Fantasy Mobile Hub", ConfigurationSaving = { Enabled = false, }, Discord = { Enabled = false, }, KeySystem = false, })
+
+
+---
+
+-- TABS
+
+local FarmTab = Window:CreateTab("Farming", 4483362458) local DungeonTab = Window:CreateTab("Dungeon", 4483362458) local CombatTab = Window:CreateTab("Combat", 4483362458) local MiscTab = Window:CreateTab("Misc", 4483362458)
+
+
+---
+
+-- FARM TAB
+
+FarmTab:CreateToggle({ Name = "Auto Farm", CurrentValue = false, Flag = "AutoFarmToggle", Callback = function(Value) Settings.AutoFarm = Value end, })
+
+FarmTab:CreateToggle({ Name = "Auto Loot", CurrentValue = false, Flag = "AutoLootToggle", Callback = function(Value) Settings.AutoLoot = Value end, })
+
+FarmTab:CreateSlider({ Name = "Tween Speed", Range = {50, 300}, Increment = 10, Suffix = "Speed", CurrentValue = 120, Flag = "TweenSpeedSlider", Callback = function(Value) Settings.TweenSpeed = Value end, })
+
+
+---
+
+-- DUNGEON TAB
+
+DungeonTab:CreateToggle({ Name = "Auto Dungeon", CurrentValue = false, Flag = "AutoDungeonToggle", Callback = function(Value) Settings.AutoDungeon = Value end, })
+
+DungeonTab:CreateDropdown({ Name = "Select Dungeon", Options = { "Default", "Cave of Crystals", "Cave of Runes", "Boss Dungeon" }, CurrentOption = "Default", Flag = "DungeonDropdown", Callback = function(Option) Settings.SelectedDungeon = Option end, })
+
+
+---
+
+-- COMBAT TAB
+
+CombatTab:CreateSlider({ Name = "Attack Distance", Range = {3, 20}, Increment = 1, Suffix = "Studs", CurrentValue = 8, Flag = "AttackDistanceSlider", Callback = function(Value) Settings.AttackDistance = Value end, })
+
+CombatTab:CreateButton({ Name = "FPS Boost", Callback = function() FPSBoost() Rayfield:Notify({ Title = "VOID REAPER", Content = "FPS Boost Enabled", Duration = 4, }) end, })
+
+
+---
+
+-- MISC TAB
+
+MiscTab:CreateButton({ Name = "Rejoin Server", Callback = function() game:GetService("TeleportService"):Teleport(game.PlaceId, LocalPlayer) end, })
+
+MiscTab:CreateParagraph({ Title = "Executor", Content = "Optimized For Delta Mobile" })
+
+Rayfield:Notify({ Title = "VOID REAPER", Content = "GUI Loaded Successfully", Duration = 5, })
+
+
+---
+
+-- HELPER FUNCTIONS
+
+local function GetCharacter() return LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait() end
+
+local function GetRoot() local char = GetCharacter() return char:WaitForChild("HumanoidRootPart") end
+
+
+---
+
+-- ENEMY SYSTEM TEMPLATE
+
+local function GetEnemiesFolder() -- CHANGE THIS AFTER INSPECTING GAME return workspace:FindFirstChild("Enemies") end
+
+local function GetNearestEnemy() local enemies = GetEnemiesFolder()
+
+if not enemies then
+    return nil
+end
+
+local closest = nil
+local distance = math.huge
+
+for _, enemy in pairs(enemies:GetChildren()) do
+    local root = enemy:FindFirstChild("HumanoidRootPart")
+    local humanoid = enemy:FindFirstChildOfClass("Humanoid")
+
+    if root and humanoid and humanoid.Health > 0 then
+        local dist = (GetRoot().Position - root.Position).Magnitude
+
+        if dist < distance then
+            distance = dist
+            closest = enemy
+        end
+    end
+end
+
+return closest
+
+end
+
+
+---
+
+-- MOVEMENT SYSTEM
+
+local function TweenTo(position) local root = GetRoot()
+
+local distance = (root.Position - position).Magnitude
+local time = distance / Settings.TweenSpeed
+
+local tween = TweenService:Create(
+    root,
+    TweenInfo.new(time, Enum.EasingStyle.Linear),
+    {
+        CFrame = CFrame.new(position)
+    }
+)
+
+tween:Play()
+tween.Completed:Wait()
+
+end
+
+
+---
+
+-- ATTACK TEMPLATE
+
+local function AttackEnemy(enemy) if not enemy then return end
+
+-- IMPORTANT:
+-- Replace with actual remote after inspection.
+
+-- Example:
+-- ReplicatedStorage.Remotes.Attack:FireServer(enemy)
+
+print("Attacking:", enemy.Name)
+
+end
+
+
+---
+
+-- AUTO FARM LOOP
+
+task.spawn(function() while task.wait(0.2) do if Settings.AutoFarm then local enemy = GetNearestEnemy()
+
+if enemy then
+            local root = enemy:FindFirstChild("HumanoidRootPart")
+
+            if root then
+                local targetPosition = root.Position - Vector3.new(0,0,Settings.AttackDistance)
+
+                TweenTo(targetPosition)
+                AttackEnemy(enemy)
+            end
+        end
+    end
+end
+
+end)
+
+
+---
+
+-- DUNGEON TEMPLATE
+
+local function StartDungeon() -- Replace after finding remote
+
+-- Example:
+-- ReplicatedStorage.Remotes.StartDungeon:FireServer(Settings.SelectedDungeon)
+
+print("Starting Dungeon:", Settings.SelectedDungeon)
+
+end
+
+local function RetryDungeon() print("Retrying Dungeon") end
+
+task.spawn(function() while task.wait(2) do if Settings.AutoDungeon then StartDungeon() end end end)
+
+
+---
+
+-- AUTO LOOT TEMPLATE
+
+local function CollectLoot() local lootFolder = workspace:FindFirstChild("Loot")
+
+if not lootFolder then
+    return
+end
+
+for _, loot in pairs(lootFolder:GetChildren()) do
+    local root = loot:FindFirstChild("HumanoidRootPart") or loot.PrimaryPart
+
+    if root then
+        TweenTo(root.Position)
+        print("Collecting Loot")
+    end
+end
+
+end
+
+task.spawn(function() while task.wait(1) do if Settings.AutoLoot then CollectLoot() end end end)
+
+
+---
+
+-- FPS BOOST TEMPLATE
+
+local function FPSBoost() for _, object in pairs(workspace:GetDescendants()) do if object:IsA("ParticleEmitter") then object.Enabled = false end
+
+if object:IsA("Trail") then
+        object.Enabled = false
+    end
+end
+
+settings().Rendering.QualityLevel = Enum.QualityLevel.Level01
+
+end
+
+
+---
+
+-- ANTI AFK TEMPLATE
+
+local VirtualUser = game:GetService("VirtualUser")
+
+LocalPlayer.Idled:Connect(function() VirtualUser:CaptureController() VirtualUser:ClickButton2(Vector2.new()) end)
+
+
+---
+
+-- STARTUP
+
+FPSBoost()
+
+print("================================") print("Iron Soul Mobile Template Loaded") print("Executor Ready") print("================================")
